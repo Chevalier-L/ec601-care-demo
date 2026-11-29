@@ -919,7 +919,7 @@ def render_f3_evidence() -> None:
     st.caption("Frozen RViz evidence from the accepted Fixed Recovery reroute on November 8, 2026.")
     st.write(
         "The simulated wheelchair held while waiting, took the replacement goal after the original "
-        "goal was canceled, and reached the destination. The three times below are positions in the recording."
+        "goal was canceled, and reached the destination. The three times below refer to the original recording."
     )
     for column, (filename, caption) in zip(st.columns(3), (
         ("01-waiting-hold.jpg", "00:28 · Waiting / held"),
@@ -934,14 +934,17 @@ def render_f3_evidence() -> None:
         else:
             column.info(f"{caption} · frozen still unavailable")
 
+    showcase = bundle / "f3-showcase.mp4"
     local_video = Path(environ.get("EC601_F3_VIDEO") or bundle / "f3-reroute.mp4").expanduser()
     hosted_video = environ.get("EC601_F3_VIDEO_URL", "").strip()
     video = hosted_video if hosted_video.startswith("https://") else None
-    if local_video.is_file():
+    if showcase.is_file():
+        video = str(showcase)
+    elif local_video.is_file():
         video = str(local_video)
     if video is None:
         st.info("The frozen recording could not be located. The F3 evidence summary is available below.")
-    elif st.toggle("Show full recording (86 s)", key="show_f3_video"):
+    elif st.toggle("Show F3 video", key="show_f3_video"):
         st.video(str(video))
 
     with st.expander("Evidence and validation scope", expanded=True):
